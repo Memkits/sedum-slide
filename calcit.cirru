@@ -891,7 +891,7 @@
               if (struct? value) (&struct:to-map value) value
               , 'app.schema/Store
           :examples $ []
-          :schema $ quote $ Fn Input (-> app.schema/Store) (:generics Input) (:open :decode)
+          :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states ({}) :router :home :slides ([]) :page 0
@@ -1015,7 +1015,7 @@
                     if (nil? raw) fallback $ decode-map-as raw $ Map Tag String
               EditorState :cursor cursor :data data
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States (Map Tag String) (-> app.util/EditorState) (:open :decode)
+          :schema $ quote $ Fn respo.schema/States (Map Tag String) (-> EditorState) (:open :decode)
         'grab-headline $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn grab-headline (slide)
             -> (split slide &newline)
