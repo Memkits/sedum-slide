@@ -129,7 +129,7 @@
           :schema $ quote $ Fn (-> respo.schema/Effect) (:features :js-ffi)
         'make-regex $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn make-regex (pattern)
-            unsafe-coerce (new js/RegExp pattern) 'app.comp.container/RegexHost
+            js-cast (new js/RegExp pattern) 'app.comp.container/RegexHost
           :examples $ []
           :schema $ quote $ Fn String (-> RegexHost) (:features :js-ffi)
         'pattern-divider $ %{} 'CodeEntry (:doc |)
@@ -781,7 +781,7 @@
           :schema $ quote $ Fn String JsObject (-> Unit) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
@@ -891,7 +891,7 @@
               if (struct? value) (&struct:to-map value) value
               , 'app.schema/Store
           :examples $ []
-          :schema $ quote $ Fn Input (-> Store) (:generics Input)
+          :schema $ quote $ Fn Input (-> app.schema/Store) (:generics Input) (:open :decode)
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states ({}) :router :home :slides ([]) :page 0
@@ -1015,7 +1015,7 @@
                     if (nil? raw) fallback $ decode-map-as raw $ Map Tag String
               EditorState :cursor cursor :data data
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States (Map Tag String) (-> EditorState)
+          :schema $ quote $ Fn respo.schema/States (Map Tag String) (-> app.util/EditorState) (:open :decode)
         'grab-headline $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn grab-headline (slide)
             -> (split slide &newline)
