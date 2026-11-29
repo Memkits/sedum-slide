@@ -1,8 +1,8 @@
 ## Sedum Slide
 
-### 0.49.0 使用者影响
+### 0.51.0 使用者影响
 
-开发与构建需配对 Calcit / `@calcit/procs` 0.49.0，并重新安装依赖、生成前端资源。配套正式版本为 Respo 0.20.1、UI 0.16.7、Reel 0.11.11、Markdown 0.9.11、Feather 0.6.15、JS-FFI 0.2.26，传递 Router 0.12.19。编辑、存档与语音入口保持原有行为；本轮未调用真实语音服务。旧存档和编辑器状态保留明确的开放解码边界，正则对象使用受检转换；仍有 1 处既有 nil 统计项。
+开发与构建需配对 Calcit / `@calcit/procs` 0.51.0，并重新安装依赖、生成前端资源。配套正式版本为 Respo 0.20.2、UI 0.16.8、Reel 0.11.13、Markdown 0.9.12、Feather 0.6.16、JS-FFI 0.2.27，传递 Router 0.12.20。编辑、存档与语音入口保持原有行为；本轮未调用真实语音服务。旧存档和编辑器状态保留明确的开放解码边界，正则对象使用受检转换；仍有 1 处既有 nil 统计项。
 
 以下是 0.44.0 的历史迁移记录。
 
@@ -39,7 +39,7 @@ Clicks on pager:
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-Use paired formal Calcit/procs 0.49.0 with canonical calcit.cirru/deps.cirru.
+Use paired formal Calcit/procs 0.51.0 with canonical calcit.cirru/deps.cirru.
 Run `caps --ci --strict`, `yarn install --immutable`, then `yarn dev` or `yarn build`.
 Development compiles once before Vite; run `calcit calcit.cirru -w` separately for edits, without concurrently.
 
