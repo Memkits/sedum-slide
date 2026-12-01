@@ -1,8 +1,8 @@
 ## Sedum Slide
 
-### 0.52.0 使用者影响
+### 0.53.0 使用者影响
 
-开发与构建需配对 Calcit / `@calcit/procs` 0.52.0，并重新安装依赖、生成前端资源。配套正式版本为 Respo 0.20.3、UI 0.16.9、Reel 0.11.14、Markdown 0.9.13、Feather 0.6.17、JS-FFI 0.2.29，传递 Router 0.12.21。编辑、存档与语音入口保持原有行为；本轮未调用真实语音服务。旧存档和编辑器状态保留明确的开放解码边界，正则对象使用受检转换；仍有 1 处既有 nil 统计项。
+开发与构建需配对 Calcit / `@calcit/procs` 0.53.0，并重新安装依赖、生成前端资源。配套正式版本为 Respo 0.20.5、UI 0.16.11、Reel 0.11.16、Markdown 0.9.14、Feather 0.6.18、JS-FFI 0.2.31，传递 Router 0.12.23。编辑、存档与语音入口保持原有行为；本轮未调用真实语音服务。旧存档和编辑器状态保留明确的开放解码边界，正则对象使用受检转换；仍有 1 处既有 nil 统计项。
 
 以下是 0.44.0 的历史迁移记录。
 
@@ -39,7 +39,7 @@ Clicks on pager:
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-Use paired formal Calcit/procs 0.52.0 with canonical calcit.cirru/deps.cirru.
+Use paired formal Calcit/procs 0.53.0 with canonical calcit.cirru/deps.cirru.
 Run `caps --ci --strict`, `yarn install --immutable`, then `yarn dev` or `yarn build`.
 Development compiles once before Vite; run `calcit calcit.cirru -w` separately for edits, without concurrently.
 
@@ -55,7 +55,7 @@ Store、Op 与 `reel.typed/State Op Store` 保留真实名义数据；不把 Ree
 
 已反馈上游：[effect 参数门禁](https://github.com/Respo/respo.calcit/issues/277)、[Markdown 文本块类型投影](https://github.com/Respo/respo-markdown.calcit/issues/81)、[翻页 DOM 告警](https://github.com/Respo/respo.calcit/issues/276)。这些两条 Respo issue 已关闭；原标题/段落到代码块的 already-removed 告警在本轮未复现，不隐藏告警或强制重挂载。此前 Markdown 0.8.1 的 `split-block` 需要消费端解码匿名块；当前 0.9.5 已有具名 `BlockToken` 与 `scan-blocks`，此处使用具名文本块，不扩充编译器规则。SSML 正文转义修复见 [#60](https://github.com/Memkits/sedum-slide/issues/60)。
 
-本轮全新回环来源与独立 Chrome 使用合成三页 Markdown 验收拆分、左右翻页、代码高亮、单页提交、全文往返和实际 ⌘Enter、标题选择、刷新恢复及 Reel Reset，页面异常和 console warn/error 均为空。未调用语音、复制或全屏，未加载远程 content URL，不读取真实存档或文件。此前 #276 的 DOM 告警在本合成流程未复现，不等同确认所有场景根因修复。坏存档、HUD 编译错误和真实服务未重新注入验收；restore-storage!/保存 guard/main!/reload! 的实现保持。
+此前全新回环来源与独立 Chrome 使用合成三页 Markdown 验收拆分、左右翻页、代码高亮、单页提交、全文往返和实际 ⌘Enter、标题选择、刷新恢复及 Reel Reset，页面异常和 console warn/error 均为空。未调用语音、复制或全屏，未加载远程 content URL，不读取真实存档或文件。此前 #276 的 DOM 告警在本合成流程未复现，不等同确认所有场景根因修复。坏存档、HUD 编译错误和真实服务未重新注入验收；restore-storage!/保存 guard/main!/reload! 的实现保持。
 
 ### License
 
