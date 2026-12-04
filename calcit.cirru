@@ -1015,7 +1015,7 @@
                     if (nil? raw) fallback $ decode-map-as raw $ Map Tag String
               EditorState :cursor cursor :data data
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States (Map Tag String) (-> EditorState) (:open :decode)
+          :schema $ quote $ Fn Branch (Map Tag String) (-> EditorState) (:generics Branch) (:open :decode)
         'grab-headline $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn grab-headline (slide)
             -> (split slide &newline)
