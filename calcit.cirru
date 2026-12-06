@@ -129,7 +129,7 @@
           :schema $ quote $ Fn (-> respo.schema/Effect) (:features :js-ffi)
         'make-regex $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn make-regex (pattern)
-            js-cast (new js/RegExp pattern) 'app.comp.container/RegexHost
+            js-cast (calcit.js/new js/RegExp pattern) 'app.comp.container/RegexHost
           :examples $ []
           :schema $ quote $ Fn String (-> RegexHost) (:features :js-ffi)
         'pattern-divider $ %{} 'CodeEntry (:doc |)
@@ -154,7 +154,7 @@
         'split-regex $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn split-regex (text pattern)
             decode-map-as
-              to-calcit-data (.!split text pattern) true
+              calcit.js/to-calcit-data (.!split text pattern) true
               List String
           :examples $ []
           :schema $ quote $ Fn String RegexHost
@@ -428,7 +428,7 @@
                 :style $ {} (:right right) (:bottom bottom)
               span $ {}
                 :inner-text $ let
-                    now $ js-cast (new js/Date) 'app.comp.slides/DateHost
+                    now $ js-cast (calcit.js/new js/Date) 'app.comp.slides/DateHost
                   str
                     format-clock-part $ .get-hours now
                     , |: $ format-clock-part $ .get-minutes now
@@ -583,13 +583,13 @@
                   map $ fn (line)
                     let
                         s1 $ decode-map-as
-                          .!replace line (new js/RegExp |^#+ |g) |
+                          .!replace line (calcit.js/new js/RegExp |^#+ |g) |
                           , 'String
                         s2 $ decode-map-as
-                          .!replace s1 (new js/RegExp |^\*) &newline
+                          .!replace s1 (calcit.js/new js/RegExp |^\*) &newline
                           , 'String
                       decode-map-as
-                        .!replace s2 (new js/RegExp |https?://\S+ |g) "|见链接."
+                        .!replace s2 (calcit.js/new js/RegExp |https?://\S+ |g) "|见链接."
                         , 'String
                   join-string "| , "
               join-string &newline
@@ -700,11 +700,11 @@
         'load-content! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-content! (url)
             match
-              js-await $ fetch-response url
+              calcit.js/js-await $ fetch-response url
               (:ok response)
                 if (response :ok?)
                   match
-                    js-await $ response-text response
+                    calcit.js/js-await $ response-text response
                     (:ok file)
                       do
                         dispatch! $ schema/Op :render-slides $ split-regex file pattern-divider
@@ -722,7 +722,7 @@
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev?
-              do (load-console-formatter!) |dev
+              do (calcit.js/load-console-formatter!) |dev
               , |release
             register-language! |clojure clojure-lang
             register-language! |bash bash-lang
@@ -741,7 +741,7 @@
               (:some raw) (restore-storage! raw)
             add-event-listener! |keydown $ fn (e) (handle-direction! e)
             when (.some? config/initial-content)
-              js-await $ load-content! $ .unwrap config/initial-content
+              calcit.js/js-await $ load-content! $ .unwrap config/initial-content
             println "|App started."
             , &unit
           :examples $ []
@@ -824,7 +824,7 @@
             let
                 maybe-target $ query-selector |.slide-area
               when (.some? maybe-target)
-                set!
+                calcit.js/set!
                   .-scroll-top $ .unwrap maybe-target
                   , 0
             , &unit
