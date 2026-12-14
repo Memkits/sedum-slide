@@ -33,9 +33,7 @@
                     {} $ :draft $ .unwrap-or (get slides page) |
                   :home $ comp-draft $ app.util/editor-state (>> states :draft)
                     {} $ :content $ join-string slides (str &newline |---- &newline)
-                  _ $ div
-                    {} $ :class-name css/expand
-                    <> $ str |Unknown: router
+                  _ $ comp-unknown-router router
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control!
                   , None
@@ -116,6 +114,13 @@
               render-entry :headlines :info router
               render-entry :home :code router
               render-entry :edit-slide :edit-2 router
+          :examples $ []
+          :schema $ quote $ Fn Tag (-> respo.schema/Component)
+        'comp-unknown-router $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defcomp comp-unknown-router (router)
+            div
+              {} $ :class-name css/expand
+              <> $ str |Unknown: router
           :examples $ []
           :schema $ quote $ Fn Tag (-> respo.schema/Component)
         'effect-focus $ %{} 'CodeEntry (:doc |)
@@ -283,7 +288,10 @@
               list->
                 {} $ :style $ {} (:padding 16) (:font-size 20)
                 -> slides $ map-indexed $ fn (idx slide)
-                  [] (md5 slide)
+                  []
+                    let
+                        hash-md5 $ js-cast md5 $ Fn String (-> String) (:features :js-ffi)
+                      hash-md5 slide
                     let
                         headline $ grab-headline slide
                         indent $ get-indent $ .unwrap-or headline |
@@ -315,10 +323,15 @@
                         space-x 16
                         if (.some? headline)
                           comp-md-block (.unwrap headline) ({})
-                          span $ {} (:inner-text |undefined)
-                            :style $ {} $ :color :red
+                          comp-undefined-headline
           :examples $ []
-          :schema $ quote $ Fn (List String) Number (-> respo.schema/Component) (:features :state)
+          :schema $ quote $ Fn (List String) Number (-> respo.schema/Component) (:features :js-ffi :state)
+        'comp-undefined-headline $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defcomp comp-undefined-headline ()
+            span $ {} (:inner-text |undefined)
+              :style $ {} $ :color :red
+          :examples $ []
+          :schema $ quote $ Fn (-> respo.schema/Component)
         'count-leading-hashes $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn count-leading-hashes (text acc)
             if (starts-with? text |#)
@@ -393,15 +406,21 @@
                     :color $ hsl 200 90 80
                   fn (e d!)
                     hint-fn $ Fn respo.schema/RespoEvent
-                      Fn app.schema/Op $ -> Unit
+                      Fn app.schema/Op (-> Unit) (:features :io :state)
                       -> Unit
-                      :features :js-ffi
+                      :features :io :js-ffi :state
                     match (get-env |azure-key)
                       (:some key)
                         do
-                          synthesizeAzureSpeech
-                            turn-readable $ decode-map-as content 'String
-                            , key $ fn () $ println |done
+                          let
+                              speak! $ js-cast synthesizeAzureSpeech $ Fn String String
+                                Fn (-> Unit) (:features :io)
+                                -> Unit
+                                :features :io :js-ffi
+                            speak! (turn-readable content) key $ fn ()
+                              hint-fn $ Fn (-> Unit) (:features :io)
+                              println |done
+                              , &unit
                           , &unit
                       (:none)
                         do (eprintln "|Azure speech key is not configured.") &unit
@@ -412,15 +431,22 @@
                     :color $ hsl 200 90 80
                   fn (e d!)
                     hint-fn $ Fn respo.schema/RespoEvent
-                      Fn app.schema/Op $ -> Unit
+                      Fn app.schema/Op (-> Unit) (:features :io :state)
                       -> Unit
-                      :features :js-ffi
+                      :features :io :js-ffi :state
                     match (browser/document-body)
                       (:some body) (browser/element-request-fullscreen! body)
                       (:none) &unit
                     , &unit
           :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Component) (:features :io :js-ffi)
+        'comp-empty-slide $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defcomp comp-empty-slide (page)
+            div
+              {} $ :style $ {} (:color :red) (:padding |20px) (:font-size 20)
+              <> $ str "|undefined page: " page
+          :examples $ []
+          :schema $ quote $ Fn Number (-> respo.schema/Component)
         'comp-pager $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-pager (page slides right bottom)
             div
@@ -497,20 +523,16 @@
                   :style $ {}
                     :background-color $ hsl 0 0 100
                     :position :relative
-                if (blank? content)
-                  div
-                    {} $ :style $ {} (:color :red) (:padding |20px) (:font-size 20)
-                    <> $ str "|undefined page: " page
+                if (blank? content) (comp-empty-slide page)
                   comp-md-block content $ {}
                     :class-name $ str-spaced |slide-area style-md-area
                     :highlight $ fn (code lang)
+                      hint-fn $ Fn String String (-> String) (:features :io :js-ffi)
                       let
-                          code-text $ decode-map-as code 'String
-                          lang-text $ decode-map-as lang 'String
-                          code-lang-option $ get supported-langs lang-text
+                          code-lang-option $ get supported-langs lang
                         if-let (code-lang code-lang-option)
-                          .-value $ .highlight (js-cast hljs 'app.comp.slides/HljsHost) code-text $ js-object (:language code-lang)
-                          do (js/console.log |not-highlighting: lang-text code-lang-option) (escape-code code-text)
+                          .-value $ .highlight (js-cast hljs 'app.comp.slides/HljsHost) code $ js-object (:language code-lang)
+                          do (js/console.log |not-highlighting: lang code-lang-option) (escape-code code)
                 comp-pager page slides 16 8
                 comp-prompter page slides 16 48
                 if readable?
@@ -520,7 +542,9 @@
           :schema $ quote $ Fn (List String) Number (-> respo.schema/Component) (:features :io :js-ffi :state)
         'escape-code $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn escape-code (text)
-            decode-map-as (escape-html text) 'String
+            let
+                escape! $ js-cast escape-html $ Fn String (-> String) (:features :js-ffi)
+              escape! text
           :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'format-clock-part $ %{} 'CodeEntry (:doc |)
@@ -536,9 +560,15 @@
               match (get-env |azure-key)
                 (:some key)
                   do
-                    synthesizeAzureSpeech
-                      turn-readable $ decode-map-as content 'String
-                      , key $ fn () $ println |done
+                    let
+                        speak! $ js-cast synthesizeAzureSpeech $ Fn String String
+                          Fn (-> Unit) (:features :io)
+                          -> Unit
+                          :features :io :js-ffi
+                      speak! (turn-readable content) key $ fn ()
+                        hint-fn $ Fn (-> Unit) (:features :io)
+                        println |done
+                        , &unit
                     , &unit
                 (:none)
                   do (eprintln "|Azure speech key is not configured.") &unit
@@ -785,8 +815,12 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                let
+                    hud-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  hud-ok! |ok~ |Ok
+              let
+                  hud-err! $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit) (:features :io :js-ffi)
+                hud-err! |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -809,13 +843,18 @@
             -> Unit
         'restore-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn restore-storage! (raw)
-            try
-              let
-                  store $ schema/decode-store $ parse-cirru-edn raw
-                reset! *reel $ typed/record-op updater @*reel (schema/Op :hydrate-storage store) (generate-id!) (shared/now-ms)
-                reset! *storage-failed? false
-                , &unit
-              fn (message) (reset! *storage-failed? true) (hud! |error "|存档加载失败，已暂停自动保存以保留原数据。") &unit
+            match (try-parse-cirru-edn-as raw schema/Store)
+              (:ok store)
+                do
+                  reset! *reel $ typed/record-op updater @*reel (schema/Op :hydrate-storage store) (generate-id!) (shared/now-ms)
+                  reset! *storage-failed? false
+                  , &unit
+              (:err _message)
+                do (reset! *storage-failed? true)
+                  let
+                      hud-err! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                    hud-err! |error "|存档加载失败，已暂停自动保存以保留原数据。"
+                  , &unit
             , &unit
           :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :io :js-ffi :state)
@@ -877,9 +916,13 @@
           :code $ quote $ defunion ResolvedOp app.schema/Op reel.typed/Control
           :examples $ []
           :schema $ quote UnionDef
+        'StateValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion StateValue Bool Number String Tag (Option StateValue) (List respo.schema/CoordKey) (Map respo.schema/CoordKey StateValue)
+          :examples $ []
+          :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Store
-            :states $ Map respo.schema/CoordKey Dynamic
+            :states $ Map respo.schema/CoordKey app.schema/StateValue
             :router Tag
             :slides $ List String
             :page Number
@@ -888,7 +931,9 @@
         'decode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-store (value)
             decode-map-as
-              if (struct? value) (&struct:to-map value) value
+              match (try-struct->map value)
+                (:some m) m
+                (:none) value
               , 'app.schema/Store
           :examples $ []
           :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
@@ -900,8 +945,24 @@
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
-      :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+      :defs $ {}
+        'update-state-map $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn update-state-map (states cursor new-data)
+            match (.first cursor)
+              (:none) (.assoc states :data new-data)
+              (:some key)
+                let
+                    child $ match (.get states key)
+                      (:some existing)
+                        match existing
+                          (Map m) m
+                          _ $ {}
+                      (:none) ({})
+                  .assoc states key $ update-state-map child (.rest cursor) new-data
+          :examples $ []
+          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateValue) (List respo.schema/CoordKey) app.schema/StateValue
+            -> $ Map respo.schema/CoordKey app.schema/StateValue
+        'updater $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn updater (store op op-id op-time)
             let
                 page store.:page
@@ -910,9 +971,9 @@
                 (:states cursor state-data)
                   match state-data
                     (:some data)
-                      assoc store :states $ cursor/update-state-map (store :states) cursor data
+                      assoc store :states $ update-state-map (store :states) cursor data
                     (:none)
-                      assoc store :states $ cursor/update-state-map (store :states) cursor nil
+                      assoc store :states $ update-state-map (store :states) cursor None
                 (:router router) (assoc store :router router)
                 (:render-slides data)
                   let
@@ -950,7 +1011,7 @@
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |state-paths-and-nil)
             :code $ quote $ let
-                states $ {} (:keep |present) (:panel nil)
+                states $ {} (:keep |present) (:panel None)
                 base $ assoc app-schema/store :states states
                 data $ {} $ :text |draft
                 root $ updater base
@@ -972,7 +1033,7 @@
                   app-schema/Op :states ([] :panel 7) None
                   , |test 0
               assert= (:states root)
-                {} (:keep |present) (:panel nil) (:data data)
+                {} (:keep |present) (:panel None) (:data data)
               assert= (:states panel)
                 {} (:keep |present)
                   :panel $ {} $ :data data
@@ -981,14 +1042,14 @@
                   :panel $ {} $ 7
                     {} $ :data data
               assert= (:states clear-root)
-                {} (:keep |present) (:panel nil) (:data nil)
+                {} (:keep |present) (:panel None) (:data None)
               assert= (:states clear-panel)
                 {} (:keep |present)
-                  :panel $ {} $ :data nil
+                  :panel $ {} $ :data None
               assert= (:states clear-nested)
                 {} (:keep |present)
                   :panel $ {} $ 7
-                    {} $ :data nil
+                    {} $ :data None
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.updater
           :require (respo.cursor :as cursor)
