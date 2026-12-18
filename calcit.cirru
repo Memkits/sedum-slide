@@ -62,7 +62,7 @@
                     button
                       {} (:class-name css/button)
                         :on-click $ fn (e d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn app.schema/Op $ -> Unit
                             -> Unit
                             :features :js-ffi
@@ -77,7 +77,7 @@
                     :value content
                     :placeholder |Slides
                     :on-input $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn app.schema/Op $ -> Unit
                         -> Unit
                         :features :js-ffi
@@ -85,7 +85,7 @@
                         assoc state :content $ decode-map-as (:value e) 'String
                       , &unit
                     :on-keydown $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn app.schema/Op $ -> Unit
                         -> Unit
                         :features :js-ffi
@@ -147,7 +147,7 @@
               {}
                 :style $ merge $ {} (:cursor :pointer) (:margin "|16px 0")
                 :on-click $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                     :features :js-ffi
@@ -212,7 +212,7 @@
                     span $ {}
                     button $ {} (:class-name css/button) (:inner-text |Submit)
                       :on-click $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
                           :features :js-ffi
@@ -226,7 +226,7 @@
                       :border $ str "|1px solid " $ hsl 0 0 80
                     :value draft
                     :on-input $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn app.schema/Op $ -> Unit
                         -> Unit
                         :features :js-ffi
@@ -235,7 +235,7 @@
                       , &unit
                     :placeholder "|(empty page are going to be removed...)"
                     :on-keydown $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn app.schema/Op $ -> Unit
                         -> Unit
                         :features :js-ffi
@@ -305,7 +305,7 @@
                               , |
                             :margin-bottom $ if selected? |-1px |
                           :on-click $ fn (e d!)
-                            hint-fn $ Fn respo.schema/RespoEvent
+                            fn-type $ Fn respo.schema/RespoEvent
                               Fn app.schema/Op $ -> Unit
                               -> Unit
                               :features :js-ffi
@@ -405,7 +405,7 @@
                   {} (:font-size 18) (:line-height 1) (:cursor :pointer)
                     :color $ hsl 200 90 80
                   fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :js-ffi :state
@@ -418,7 +418,7 @@
                                 -> Unit
                                 :features :io :js-ffi
                             speak! (turn-readable content) key $ fn ()
-                              hint-fn $ Fn (-> Unit) (:features :io)
+                              fn-type $ Fn (-> Unit) (:features :io)
                               println |done
                               , &unit
                           , &unit
@@ -430,7 +430,7 @@
                   {} (:font-size 18) (:line-height 1) (:cursor :pointer)
                     :color $ hsl 200 90 80
                   fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :js-ffi :state
@@ -461,7 +461,7 @@
                 :style $ {} (:font-size 20) (:cursor :pointer)
                   :color $ hsl 200 70 80
                 :on-click $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                     :features :js-ffi
@@ -473,7 +473,7 @@
                 {}
                   :style $ {} $ :cursor :pointer
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                       :features :js-ffi
@@ -484,7 +484,7 @@
               span $ {}
                 :style $ {} $ :cursor :pointer
                 :on-click $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                     :features :js-ffi
@@ -527,7 +527,7 @@
                   comp-md-block content $ {}
                     :class-name $ str-spaced |slide-area style-md-area
                     :highlight $ fn (code lang)
-                      hint-fn $ Fn String String (-> String) (:features :io :js-ffi)
+                      fn-type $ Fn String String (-> String) (:features :io :js-ffi)
                       let
                           code-lang-option $ get supported-langs lang
                         if-let (code-lang code-lang-option)
@@ -566,7 +566,7 @@
                           -> Unit
                           :features :io :js-ffi
                       speak! (turn-readable content) key $ fn ()
-                        hint-fn $ Fn (-> Unit) (:features :io)
+                        fn-type $ Fn (-> Unit) (:features :io)
                         println |done
                         , &unit
                     , &unit
@@ -689,6 +689,7 @@
           :code $ quote $ defn dispatch! (message)
             when config/dev? $ println |Dispatch: message
             reset! *reel $ next-reel message
+            render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
@@ -760,7 +761,6 @@
             register-language! |ts typescript-lang
             register-language! |json json-lang
             render-app!
-            add-watch! *reel :changes $ fn (r p) (render-app!)
             listen-devtools! |a on-control!
             add-event-listener! |beforeunload $ fn (_event)
               (fn () (persist-storage!))
@@ -812,9 +812,9 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
+                render-app!
                 let
                     hud-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                   hud-ok! |ok~ |Ok
@@ -1001,9 +1001,9 @@
                       after-page data
                     -> store
                       assoc :slides $ concat
-                        slice slides 0 $ :: :some $ inc after-page
+                        slice slides 0 $ Some $ inc after-page
                         [] "|(New page)"
-                        slice slides (inc after-page) (:: :none)
+                        slice slides (inc after-page) None
                       assoc :page $ inc after-page
                       assoc :router :edit-slide
                 _ store
@@ -1011,7 +1011,9 @@
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |state-paths-and-nil)
             :code $ quote $ let
-                states $ {} (:keep |present) (:panel None)
+                states $ decode-map-as
+                  {} (:keep |present) (:panel None)
+                  Map respo.schema/CoordKey app-schema/StateValue
                 base $ assoc app-schema/store :states states
                 data $ {} $ :text |draft
                 root $ updater base
