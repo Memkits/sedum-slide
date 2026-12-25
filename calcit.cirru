@@ -3,19 +3,17 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |respo-markdown.calcit/ |reel.calcit/ |respo-feather.calcit/ |js-ffi/
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'RegexHost $ %{} 'CodeEntry (:doc |)
+        'RegexHost $ %{} 'CodeEntry
           :code $ quote $ deftrait RegexHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
                 store $ reel :store
@@ -40,12 +38,11 @@
                 if dev?
                   Some $ comp-inspect |Store store $ {} (:bottom 0) (:left 100)
                   , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :js-ffi :state
-        'comp-draft $ %{} 'CodeEntry (:doc |)
+        'comp-draft $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-draft (editor)
             let
                 cursor $ :cursor editor
@@ -104,9 +101,8 @@
                             d! $ app-schema/Op :render-slides $ split-regex content pattern-divider
                             d! $ app-schema/Op :states cursor None
                       , &unit
-          :examples $ []
           :schema $ quote $ Fn app.util/EditorState (-> respo.schema/Component) (:features :js-ffi)
-        'comp-sidebar $ %{} 'CodeEntry (:doc |)
+        'comp-sidebar $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-sidebar (router)
             div
               {} $ :class-name $ str-spaced css/column style-sidebar
@@ -114,34 +110,29 @@
               render-entry :headlines :info router
               render-entry :home :code router
               render-entry :edit-slide :edit-2 router
-          :examples $ []
           :schema $ quote $ Fn Tag (-> respo.schema/Component)
-        'comp-unknown-router $ %{} 'CodeEntry (:doc |)
+        'comp-unknown-router $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-unknown-router (router)
             div
               {} $ :class-name css/expand
               <> $ str |Unknown: router
-          :examples $ []
           :schema $ quote $ Fn Tag (-> respo.schema/Component)
-        'effect-focus $ %{} 'CodeEntry (:doc |)
+        'effect-focus $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-focus () (action el at-place?)
             when (= :mount action)
               let
                   maybe-target $ js-nullish->option $ .query-selector el |textarea
                 when (.some? maybe-target)
                   .focus! $ .unwrap maybe-target
-          :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Effect) (:features :js-ffi)
-        'make-regex $ %{} 'CodeEntry (:doc |)
+        'make-regex $ %{} 'CodeEntry
           :code $ quote $ defn make-regex (pattern)
             js-cast (calcit.js/new js/RegExp pattern) 'app.comp.container/RegexHost
-          :examples $ []
           :schema $ quote $ Fn String (-> RegexHost) (:features :js-ffi)
-        'pattern-divider $ %{} 'CodeEntry (:doc |)
+        'pattern-divider $ %{} 'CodeEntry
           :code $ quote $ def pattern-divider (make-regex |\n-{3,}\n)
-          :examples $ []
           :schema $ quote RegexHost
-        'render-entry $ %{} 'CodeEntry (:doc |)
+        'render-entry $ %{} 'CodeEntry
           :code $ quote $ defn render-entry (router-name icon current-page)
             span
               {}
@@ -154,18 +145,16 @@
                   d! $ app-schema/Op :router router-name
                   , &unit
               comp-i icon 18 $ if (= current-page router-name) |black |#ccc
-          :examples $ []
           :schema $ quote $ Fn Tag Tag Tag (-> respo.schema/Element)
-        'split-regex $ %{} 'CodeEntry (:doc |)
+        'split-regex $ %{} 'CodeEntry
           :code $ quote $ defn split-regex (text pattern)
             decode-map-as
               calcit.js/to-calcit-data (.!split text pattern) true
               List String
-          :examples $ []
           :schema $ quote $ Fn String RegexHost
             -> $ List String
             :features :js-ffi
-        'style-sidebar $ %{} 'CodeEntry (:doc |)
+        'style-sidebar $ %{} 'CodeEntry
           :code $ quote $ defstyle style-sidebar
             {} $ |& $ {} (:min-width 48)
               :background-color $ hsl 0 0 94
@@ -173,30 +162,28 @@
               :padding 16
               :flex-shrink 0
               :font-size 24
-          :examples $ []
           :schema $ quote String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            respo-ui.core :refer $ hsl
-            respo-ui.css :as css
-            respo-ui.core :as ui
-            respo.css :refer $ defstyle
-            respo.core :refer $ defcomp >> <> div button textarea span defeffect
-            respo.comp.space :refer $ space-y
-            reel.comp.reel :refer $ comp-typed-reel
-            respo-md.comp.md :refer $ comp-md
-            app.config :refer $ dev?
-            respo.comp.inspect :refer $ comp-inspect
-            feather.core :refer $ comp-i
-            app.comp.slides :refer $ comp-slides
-            app.comp.headlines :refer $ comp-headlines
-            app.comp.edit-slide :refer $ comp-edit-slide
-            app.schema :as app-schema
-            js-ffi.browser :refer $ keyboard-event-host
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          respo-ui.core :refer $ hsl
+          respo-ui.css :as css
+          respo-ui.core :as ui
+          respo.css :refer $ defstyle
+          respo.core :refer $ defcomp >> <> div button textarea span defeffect
+          respo.comp.space :refer $ space-y
+          reel.comp.reel :refer $ comp-typed-reel
+          respo-md.comp.md :refer $ comp-md
+          app.config :refer $ dev?
+          respo.comp.inspect :refer $ comp-inspect
+          feather.core :refer $ comp-i
+          app.comp.slides :refer $ comp-slides
+          app.comp.headlines :refer $ comp-headlines
+          app.comp.edit-slide :refer $ comp-edit-slide
+          app.schema :as app-schema
+          js-ffi.browser :refer $ keyboard-event-host
     'app.comp.edit-slide $ %{} 'FileEntry
       :defs $ {}
-        'comp-edit-slide $ %{} 'CodeEntry (:doc |)
+        'comp-edit-slide $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-edit-slide (editor)
             let
                 cursor $ :cursor editor
@@ -249,9 +236,8 @@
                           d! $ app-schema/Op :states cursor None
                           d! $ app-schema/Op :router :slides
                       , &unit
-          :examples $ []
           :schema $ quote $ Fn app.util/EditorState (-> respo.schema/Component) (:features :js-ffi)
-        'effect-focus $ %{} 'CodeEntry (:doc |)
+        'effect-focus $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-focus () (action el at-place?)
             match action
               :mount $ let
@@ -259,27 +245,25 @@
                 when (.some? maybe-target)
                   .focus! $ .unwrap maybe-target
               _ &unit
-          :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Effect) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.edit-slide
-          :require
-            respo-ui.core :refer $ hsl
-            respo-ui.core :as ui
-            respo-ui.css :as css
-            respo.core :refer $ defcomp >> <> div button textarea span defeffect
-            respo.comp.space :refer $ space-y
-            respo-md.comp.md :refer $ comp-md
-            app.config :refer $ dev?
-            respo.comp.inspect :refer $ comp-inspect
-            feather.core :refer $ comp-i
-            app.comp.slides :refer $ comp-slides
-            app.comp.headlines :refer $ comp-headlines
-            js-ffi.browser :refer $ keyboard-event-host
-            app.schema :as app-schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.edit-slide $ :require
+          respo-ui.core :refer $ hsl
+          respo-ui.core :as ui
+          respo-ui.css :as css
+          respo.core :refer $ defcomp >> <> div button textarea span defeffect
+          respo.comp.space :refer $ space-y
+          respo-md.comp.md :refer $ comp-md
+          app.config :refer $ dev?
+          respo.comp.inspect :refer $ comp-inspect
+          feather.core :refer $ comp-i
+          app.comp.slides :refer $ comp-slides
+          app.comp.headlines :refer $ comp-headlines
+          js-ffi.browser :refer $ keyboard-event-host
+          app.schema :as app-schema
     'app.comp.headlines $ %{} 'FileEntry
       :defs $ {}
-        'comp-headlines $ %{} 'CodeEntry (:doc |)
+        'comp-headlines $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-headlines (slides page)
             div
               {}
@@ -324,76 +308,67 @@
                         if (.some? headline)
                           comp-md-block (.unwrap headline) ({})
                           comp-undefined-headline
-          :examples $ []
           :schema $ quote $ Fn (List String) Number (-> respo.schema/Component) (:features :js-ffi :state)
-        'comp-undefined-headline $ %{} 'CodeEntry (:doc |)
+        'comp-undefined-headline $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-undefined-headline ()
             span $ {} (:inner-text |undefined)
               :style $ {} $ :color :red
-          :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Component)
-        'count-leading-hashes $ %{} 'CodeEntry (:doc |)
+        'count-leading-hashes $ %{} 'CodeEntry
           :code $ quote $ defn count-leading-hashes (text acc)
             if (starts-with? text |#)
               count-leading-hashes (strip-prefix text |#) (inc acc)
               , acc
-          :examples $ []
           :schema $ quote $ Fn String Number (-> Number)
-        'get-indent $ %{} 'CodeEntry (:doc |)
+        'get-indent $ %{} 'CodeEntry
           :code $ quote $ defn get-indent (text)
             let
                 depth $ count-leading-hashes text 0
               if (> depth 0) (dec depth) 0
-          :examples $ []
           :schema $ quote $ Fn String (-> Number)
-        'style-head-text $ %{} 'CodeEntry (:doc |)
+        'style-head-text $ %{} 'CodeEntry
           :code $ quote $ defstyle style-head-text
             {} $ |& $ {}
               :color $ hsl 0 0 90
               :display :inline-block
               :min-width 40
               :text-align :right
-          :examples $ []
           :schema $ quote String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.headlines
-          :require
-            respo-ui.core :refer $ hsl
-            respo-ui.core :as ui
-            respo-ui.css :as css
-            respo.css :refer $ defstyle
-            respo.core :refer $ defcomp >> list-> <> div button textarea span
-            respo.comp.space :refer $ space-x
-            respo-md.comp.md :refer $ comp-md-block comp-md
-            app.config :refer $ dev?
-            respo.comp.inspect :refer $ comp-inspect
-            |highlight.js/lib/index :as hljs
-            |escape-html :as escape-html
-            app.util :refer $ grab-headline
-            |md5 :default md5
-            app.schema :as app-schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.headlines $ :require
+          respo-ui.core :refer $ hsl
+          respo-ui.core :as ui
+          respo-ui.css :as css
+          respo.css :refer $ defstyle
+          respo.core :refer $ defcomp >> list-> <> div button textarea span
+          respo.comp.space :refer $ space-x
+          respo-md.comp.md :refer $ comp-md-block comp-md
+          app.config :refer $ dev?
+          respo.comp.inspect :refer $ comp-inspect
+          |highlight.js/lib/index :as hljs
+          |escape-html :as escape-html
+          app.util :refer $ grab-headline
+          |md5 :default md5
+          app.schema :as app-schema
     'app.comp.slides $ %{} 'FileEntry
       :defs $ {}
-        'DateHost $ %{} 'CodeEntry (:doc |)
+        'DateHost $ %{} 'CodeEntry
           :code $ quote $ deftrait DateHost
             .get-hours $ Fn app.comp.slides/DateHost $ -> Number
             .get-minutes $ Fn app.comp.slides/DateHost $ -> Number
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:get-hours |getHours) (:get-minutes |getMinutes)
           :schema $ quote Trait
-        'HighlightResultHost $ %{} 'CodeEntry (:doc |)
+        'HighlightResultHost $ %{} 'CodeEntry
           :code $ quote $ deftrait HighlightResultHost (:value 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'HljsHost $ %{} 'CodeEntry (:doc |)
+        'HljsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait HljsHost
             .highlight $ Fn app.comp.slides/HljsHost String JsObject $ -> app.comp.slides/HighlightResultHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'comp-control $ %{} 'CodeEntry (:doc |)
+        'comp-control $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-control (content)
             [] (reading-effect content)
               div
@@ -438,16 +413,14 @@
                       (:some body) (browser/element-request-fullscreen! body)
                       (:none) &unit
                     , &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Component) (:features :io :js-ffi)
-        'comp-empty-slide $ %{} 'CodeEntry (:doc |)
+        'comp-empty-slide $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-empty-slide (page)
             div
               {} $ :style $ {} (:color :red) (:padding |20px) (:font-size 20)
               <> $ str "|undefined page: " page
-          :examples $ []
           :schema $ quote $ Fn Number (-> respo.schema/Component)
-        'comp-pager $ %{} 'CodeEntry (:doc |)
+        'comp-pager $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-pager (page slides right bottom)
             div
               {} (:class-name style-pager)
@@ -491,9 +464,8 @@
                   d! $ app-schema/Op :page $ dec (.len slides)
                   , &unit
               <> $ str $ dec (.len slides)
-          :examples $ []
           :schema $ quote $ Fn Number (List String) Number Number (-> respo.schema/Component) (:features :js-ffi)
-        'comp-prompter $ %{} 'CodeEntry (:doc |)
+        'comp-prompter $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-prompter (page slides right bottom)
             let
                 next-page $ inc page
@@ -512,9 +484,8 @@
                   <> "|No preview" $ {}
                     :color $ hsl 0 0 90
                     :font-style :italic
-          :examples $ []
           :schema $ quote $ Fn Number (List String) Number Number (-> respo.schema/Component) (:features :state)
-        'comp-slides $ %{} 'CodeEntry (:doc |)
+        'comp-slides $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-slides (slides page)
             let
                 content $ .unwrap-or (get slides page) |
@@ -538,23 +509,20 @@
                 if readable?
                   Some $ comp-control content
                   , None
-          :examples $ []
           :schema $ quote $ Fn (List String) Number (-> respo.schema/Component) (:features :io :js-ffi :state)
-        'escape-code $ %{} 'CodeEntry (:doc |)
+        'escape-code $ %{} 'CodeEntry
           :code $ quote $ defn escape-code (text)
             let
                 escape! $ js-cast escape-html $ Fn String (-> String) (:features :js-ffi)
               escape! text
-          :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
-        'format-clock-part $ %{} 'CodeEntry (:doc |)
+        'format-clock-part $ %{} 'CodeEntry
           :code $ quote $ defn format-clock-part (n)
             let
                 text $ str n
               if (< n 10) (str |0 text) text
-          :examples $ []
           :schema $ quote $ Fn Number (-> String)
-        'reading-effect $ %{} 'CodeEntry (:doc |)
+        'reading-effect $ %{} 'CodeEntry
           :code $ quote $ defeffect reading-effect (content) (action el at?)
             when (= action :update)
               match (get-env |azure-key)
@@ -573,29 +541,25 @@
                 (:none)
                   do (eprintln "|Azure speech key is not configured.") &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Effect) (:features :io :js-ffi)
-        'style-md-area $ %{} 'CodeEntry (:doc |)
+        'style-md-area $ %{} 'CodeEntry
           :code $ quote $ defstyle style-md-area
             {}
               |& $ {} (:overflow :auto) (:position :absolute) (:top 0) (:left 0) (:width |100%) (:height |100%) (:padding 40) (:font-size 40)
                 :color $ hsl 0 0 30
                 :padding-bottom 160
               "|& code" $ {} $ :font-size |inherit
-          :examples $ []
           :schema $ quote String
-        'style-pager $ %{} 'CodeEntry (:doc |)
+        'style-pager $ %{} 'CodeEntry
           :code $ quote $ defstyle style-pager
             {} $ |& $ {} (:position :absolute) (:font-family ui/font-code) (:font-size 24)
               :color $ hsl 0 0 1 $ Some 0.6
-          :examples $ []
           :schema $ quote String
-        'supported-langs $ %{} 'CodeEntry (:doc |)
+        'supported-langs $ %{} 'CodeEntry
           :code $ quote $ def supported-langs
             {} (|clojure |clojure) (|bash |bash) (|clj |clojure) (|javascript |javascript) (|js |javascript) (|ts |typescript) (|json |json)
-          :examples $ []
           :schema $ quote $ Map String String
-        'turn-readable $ %{} 'CodeEntry (:doc |)
+        'turn-readable $ %{} 'CodeEntry
           :code $ quote $ defn turn-readable (content)
             -> (scan-blocks content)
               mapcat $ fn (piece)
@@ -623,77 +587,67 @@
                         , 'String
                   join-string "| , "
               join-string &newline
-          :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.slides
-          :require
-            respo-ui.core :refer $ hsl
-            respo.css :refer $ defstyle
-            respo-ui.core :as ui
-            respo-ui.css :as css
-            respo.core :refer $ defcomp defeffect >> <> div button textarea span
-            respo.comp.space :refer $ space-x
-            respo-md.comp.md :refer $ comp-md-block comp-md
-            app.config :refer $ dev? readable?
-            respo.comp.inspect :refer $ comp-inspect
-            |highlight.js :default hljs
-            |escape-html :default escape-html
-            app.util :refer $ grab-headline
-            feather.core :refer $ comp-icon
-            |../entry/play-audio.mjs :refer $ synthesizeAzureSpeech
-            respo-md.util.core :refer $ scan-blocks
-            app.schema :as app-schema
-            js-ffi.browser :as browser
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.slides $ :require
+          respo-ui.core :refer $ hsl
+          respo.css :refer $ defstyle
+          respo-ui.core :as ui
+          respo-ui.css :as css
+          respo.core :refer $ defcomp defeffect >> <> div button textarea span
+          respo.comp.space :refer $ space-x
+          respo-md.comp.md :refer $ comp-md-block comp-md
+          app.config :refer $ dev? readable?
+          respo.comp.inspect :refer $ comp-inspect
+          |highlight.js :default hljs
+          |escape-html :default escape-html
+          app.util :refer $ grab-headline
+          feather.core :refer $ comp-icon
+          |../entry/play-audio.mjs :refer $ synthesizeAzureSpeech
+          respo-md.util.core :refer $ scan-blocks
+          app.schema :as app-schema
+          js-ffi.browser :as browser
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'initial-content $ %{} 'CodeEntry (:doc |)
+        'initial-content $ %{} 'CodeEntry
           :code $ quote $ def initial-content (get-env |content)
-          :examples $ []
           :schema $ quote $ Option String
-        'readable? $ %{} 'CodeEntry (:doc |)
+        'readable? $ %{} 'CodeEntry
           :code $ quote $ def readable?
             = |on $ .unwrap-or (get-env |readable) |
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:title "|Sedum Slide") (:icon |http://cdn.tiye.me/logo/sedum-icon.png) (:storage-key |sedum-slide)
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref (typed/State schema/Op schema/Store)
-        '*storage-failed? $ %{} 'CodeEntry (:doc |)
+        '*storage-failed? $ %{} 'CodeEntry
           :code $ quote $ defref *storage-failed? false
-          :examples $ []
           :schema $ quote $ Ref Bool
-        'HighlightHost $ %{} 'CodeEntry (:doc |)
+        'HighlightHost $ %{} 'CodeEntry
           :code $ quote $ deftrait HighlightHost
             .register-language! $ Fn app.main/HighlightHost String JsObject $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :register-language! |registerLanguage
           :schema $ quote Trait
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (message)
             when config/dev? $ println |Dispatch: message
             reset! *reel $ next-reel message
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
-        'handle-direction! $ %{} 'CodeEntry (:doc |)
+        'handle-direction! $ %{} 'CodeEntry
           :code $ quote $ defn handle-direction! (event)
             let
                 keyboard $ keyboard-event-host event
@@ -726,9 +680,8 @@
                 and (= |i key) meta?
                 dispatch! $ schema/Op :router :headlines
               , &unit
-          :examples $ []
           :schema $ quote $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
-        'load-content! $ %{} 'CodeEntry (:doc |)
+        'load-content! $ %{} 'CodeEntry
           :code $ quote $ defn load-content! (url)
             match
               calcit.js/js-await $ fetch-response url
@@ -748,9 +701,8 @@
                     , &unit
               (:err error)
                 do (eprintln |failed-to-fetch-slides: error) &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :io :js-ffi :state) (:async)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev?
               do (calcit.js/load-console-formatter!) |dev
@@ -774,42 +726,36 @@
               calcit.js/js-await $ load-content! $ .unwrap config/initial-content
             println "|App started."
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state) (:async)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target
             narrow-element $ .unwrap $ query-selector |.app
-          :examples $ []
           :schema $ quote respo.dom/DomElement
-        'next-reel $ %{} 'CodeEntry (:doc |)
+        'next-reel $ %{} 'CodeEntry
           :code $ quote $ defn next-reel (message)
             match message
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
               (app.schema/Op op)
                 typed/record-op updater @*reel op (generate-id!) (shared/now-ms)
-          :examples $ []
           :schema $ quote $ Fn schema/ResolvedOp
             -> $ typed/State schema/Op schema/Store
             :features :io :js-ffi :state
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control) (dispatch! control)
-          :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :js-ffi :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             when-not @*storage-failed? $ storage-set!
               .unwrap $ get config/site :storage-key
               format-cirru-edn $ @*reel :store
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'register-language! $ %{} 'CodeEntry (:doc |)
+        'register-language! $ %{} 'CodeEntry
           :code $ quote $ defn register-language! (name language)
             .register-language! (js-cast hljs 'app.main/HighlightHost) name language
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String JsObject (-> Unit) (:features :js-ffi)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
               do (clear-cache!)
@@ -822,26 +768,23 @@
                   hud-err! $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit) (:features :io :js-ffi)
                 hud-err! |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! mount-target
               fn () $ comp-container @*reel on-control!
               , dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'repeat! $ %{} 'CodeEntry (:doc |)
+        'repeat! $ %{} 'CodeEntry
           :code $ quote $ defn repeat! (duration cb)
             set-timeout!
               fn () (cb) (repeat! duration cb)
               * 1000 duration
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number
             Fn $ -> Unit
             -> Unit
-        'restore-storage! $ %{} 'CodeEntry (:doc |)
+        'restore-storage! $ %{} 'CodeEntry
           :code $ quote $ defn restore-storage! (raw)
             match (try-parse-cirru-edn-as raw schema/Store)
               (:ok store)
@@ -856,9 +799,8 @@
                     hud-err! |error "|存档加载失败，已暂停自动保存以保留原数据。"
                   , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :io :js-ffi :state)
-        'scroll-top! $ %{} 'CodeEntry (:doc |)
+        'scroll-top! $ %{} 'CodeEntry
           :code $ quote $ defn scroll-top! ()
             let
                 maybe-target $ query-selector |.slide-area
@@ -867,38 +809,35 @@
                   .-scroll-top $ .unwrap maybe-target
                   , 0
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi)
-        'ssr? $ %{} 'CodeEntry (:doc |)
+        'ssr? $ %{} 'CodeEntry
           :code $ quote $ def ssr?
             .some? $ query-selector |meta.respo-ssr
-          :examples $ []
           :schema $ quote Bool
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render-with! clear-cache! realize-ssr! *changes-logger
-            app.updater :refer $ updater
-            reel.util :refer $ listen-devtools!
-            app.config :as config
-            |highlight.js :default hljs
-            |highlight.js/lib/languages/clojure :default clojure-lang
-            |highlight.js/lib/languages/bash :default bash-lang
-            |highlight.js/lib/languages/javascript :default javascript-lang
-            |highlight.js/lib/languages/typescript :default typescript-lang
-            |highlight.js/lib/languages/json :default json-lang
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
-            js-ffi.browser :refer $ add-event-listener! storage-get storage-set! query-selector set-timeout! keyboard-event-host
-            js-ffi.shared :refer $ fetch-response response-text
-            app.comp.container :refer $ comp-container pattern-divider split-regex
-            reel.typed :as typed
-            js-ffi.shared :as shared
-            app.schema :as schema
-            respo.ffi.browser :refer $ narrow-element
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render-with! clear-cache! realize-ssr! *changes-logger
+          app.updater :refer $ updater
+          reel.util :refer $ listen-devtools!
+          app.config :as config
+          |highlight.js :default hljs
+          |highlight.js/lib/languages/clojure :default clojure-lang
+          |highlight.js/lib/languages/bash :default bash-lang
+          |highlight.js/lib/languages/javascript :default javascript-lang
+          |highlight.js/lib/languages/typescript :default typescript-lang
+          |highlight.js/lib/languages/json :default json-lang
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
+          js-ffi.browser :refer $ add-event-listener! storage-get storage-set! query-selector set-timeout! keyboard-event-host
+          js-ffi.shared :refer $ fetch-response response-text
+          app.comp.container :refer $ comp-container pattern-divider split-regex
+          reel.typed :as typed
+          js-ffi.shared :as shared
+          app.schema :as schema
+          respo.ffi.browser :refer $ narrow-element
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List respo.schema/CoordKey)
               Option $ Map Tag String
@@ -910,43 +849,37 @@
             :hydrate-storage app.schema/Store
             :edit-slide String
             :add-slide Number
-          :examples $ []
           :schema $ quote EnumDef
-        'ResolvedOp $ %{} 'CodeEntry (:doc |)
+        'ResolvedOp $ %{} 'CodeEntry
           :code $ quote $ defunion ResolvedOp app.schema/Op reel.typed/Control
-          :examples $ []
           :schema $ quote UnionDef
-        'StateValue $ %{} 'CodeEntry (:doc |)
+        'StateValue $ %{} 'CodeEntry
           :code $ quote $ defunion StateValue Bool Number String Tag (Option StateValue) (List respo.schema/CoordKey) (Map respo.schema/CoordKey StateValue)
-          :examples $ []
           :schema $ quote UnionDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :states $ Map respo.schema/CoordKey app.schema/StateValue
             :router Tag
             :slides $ List String
             :page Number
-          :examples $ []
           :schema $ quote StructDef
-        'decode-store $ %{} 'CodeEntry (:doc |)
+        'decode-store $ %{} 'CodeEntry
           :code $ quote $ defn decode-store (value)
             decode-map-as
               match (try-struct->map value)
                 (:some m) m
                 (:none) value
               , 'app.schema/Store
-          :examples $ []
           :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :states ({}) :router :home :slides ([]) :page 0
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
       :defs $ {}
-        'update-state-map $ %{} 'CodeEntry (:doc |)
+        'update-state-map $ %{} 'CodeEntry
           :code $ quote $ defn update-state-map (states cursor new-data)
             match (.first cursor)
               (:none) (.assoc states :data new-data)
@@ -959,10 +892,9 @@
                           _ $ {}
                       (:none) ({})
                   .assoc states key $ update-state-map child (.rest cursor) new-data
-          :examples $ []
           :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateValue) (List respo.schema/CoordKey) app.schema/StateValue
             -> $ Map respo.schema/CoordKey app.schema/StateValue
-        'updater $ %{} 'CodeEntry (:doc |)
+        'updater $ %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             let
                 page store.:page
@@ -1007,7 +939,6 @@
                       assoc :page $ inc after-page
                       assoc :router :edit-slide
                 _ store
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |state-paths-and-nil)
             :code $ quote $ let
@@ -1052,20 +983,18 @@
                 {} (:keep |present)
                   :panel $ {} $ 7
                     {} $ :data None
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require (respo.cursor :as cursor)
-            app.config :refer $ dev?
-            app.schema :as app-schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require (respo.cursor :as cursor)
+          app.config :refer $ dev?
+          app.schema :as app-schema
     'app.util $ %{} 'FileEntry
       :defs $ {}
-        'EditorState $ %{} 'CodeEntry (:doc |)
+        'EditorState $ %{} 'CodeEntry
           :code $ quote $ defstruct EditorState
             :cursor $ List respo.schema/CoordKey
             :data $ Map Tag String
-          :examples $ []
           :schema $ quote StructDef
-        'editor-state $ %{} 'CodeEntry (:doc |)
+        'editor-state $ %{} 'CodeEntry
           :code $ quote $ defn editor-state (branch fallback)
             let
                 states $ decode-map-as branch $ Map respo.schema/CoordKey Dynamic
@@ -1077,16 +1006,14 @@
                   (:some raw)
                     if (nil? raw) fallback $ decode-map-as raw $ Map Tag String
               EditorState :cursor cursor :data data
-          :examples $ []
           :schema $ quote $ Fn Branch (Map Tag String) (-> EditorState) (:generics Branch) (:open :decode)
-        'grab-headline $ %{} 'CodeEntry (:doc |)
+        'grab-headline $ %{} 'CodeEntry
           :code $ quote $ defn grab-headline (slide)
             -> (split slide &newline)
               filter $ fn (line)
                 not $ blank? line
               first
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Option String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.util
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.util
