@@ -27,10 +27,10 @@
                 match router
                   :slides $ comp-slides slides page
                   :headlines $ comp-headlines slides page
-                  :edit-slide $ comp-edit-slide $ app.util/editor-state (>> states :edit)
-                    {} $ :draft $ .unwrap-or (get slides page) |
-                  :home $ comp-draft $ app.util/editor-state (>> states :draft)
-                    {} $ :content $ join-string slides (str &newline |---- &newline)
+                  :edit-slide $ comp-edit-slide (>> states :edit)
+                    .unwrap-or (get slides page) |
+                  :home $ comp-draft (>> states :draft)
+                    join-string slides $ str &newline |---- &newline
                   _ $ comp-unknown-router router
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control!
@@ -43,11 +43,13 @@
             -> respo.schema/Component
             :features :io :js-ffi :state
         'comp-draft $ %{} 'CodeEntry
-          :code $ quote $ defcomp comp-draft (editor)
+          :code $ quote $ defcomp comp-draft (states fallback-content)
             let
-                cursor $ :cursor editor
-                state $ :data editor
-                content $ .unwrap $ get state :content
+                state-slot $ use-state states (Map Tag String)
+                  {} $ :content fallback-content
+                cursor $ .cursor state-slot
+                state $ .get state-slot
+                content $ .unwrap-or (get state :content) fallback-content
               [] (effect-focus)
                 div
                   {} $ :class-name $ str-spaced css/flex css/column css/font-code
@@ -101,7 +103,7 @@
                             d! $ app-schema/Op :render-slides $ split-regex content pattern-divider
                             d! $ app-schema/Op :states cursor None
                       , &unit
-          :schema $ quote $ Fn app.util/EditorState (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States String (-> respo.schema/Component) (:features :js-ffi)
         'comp-sidebar $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-sidebar (router)
             div
@@ -181,14 +183,17 @@
           app.comp.edit-slide :refer $ comp-edit-slide
           app.schema :as app-schema
           js-ffi.browser :refer $ keyboard-event-host
+          respo.hooks :refer $ use-state
     'app.comp.edit-slide $ %{} 'FileEntry
       :defs $ {}
         'comp-edit-slide $ %{} 'CodeEntry
-          :code $ quote $ defcomp comp-edit-slide (editor)
+          :code $ quote $ defcomp comp-edit-slide (states fallback-draft)
             let
-                cursor $ :cursor editor
-                state $ :data editor
-                draft $ .unwrap $ get state :draft
+                state-slot $ use-state states (Map Tag String)
+                  {} $ :draft fallback-draft
+                cursor $ .cursor state-slot
+                state $ .get state-slot
+                draft $ .unwrap-or (get state :draft) fallback-draft
               [] (effect-focus)
                 div
                   {} $ :class-name $ str-spaced css/expand css/column
@@ -236,7 +241,7 @@
                           d! $ app-schema/Op :states cursor None
                           d! $ app-schema/Op :router :slides
                       , &unit
-          :schema $ quote $ Fn app.util/EditorState (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States String (-> respo.schema/Component) (:features :js-ffi)
         'effect-focus $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-focus () (action el at-place?)
             match action
@@ -261,6 +266,7 @@
           app.comp.headlines :refer $ comp-headlines
           js-ffi.browser :refer $ keyboard-event-host
           app.schema :as app-schema
+          respo.hooks :refer $ use-state
     'app.comp.headlines $ %{} 'FileEntry
       :defs $ {}
         'comp-headlines $ %{} 'CodeEntry
@@ -988,26 +994,8 @@
           app.config :refer $ dev?
           app.schema :as app-schema
     'app.util $ %{} 'FileEntry
-      :defs $ {}
-        'EditorState $ %{} 'CodeEntry
-          :code $ quote $ defstruct EditorState
-            :cursor $ List respo.schema/CoordKey
-            :data $ Map Tag String
-          :schema $ quote StructDef
-        'editor-state $ %{} 'CodeEntry
-          :code $ quote $ defn editor-state (branch fallback)
-            let
-                states $ decode-map-as branch $ Map respo.schema/CoordKey Dynamic
-                cursor $ decode-map-as
-                  .unwrap $ &map:get states :cursor
-                  List respo.schema/CoordKey
-                data $ match (&map:get states :data)
-                  (:none) fallback
-                  (:some raw)
-                    if (nil? raw) fallback $ decode-map-as raw $ Map Tag String
-              EditorState :cursor cursor :data data
-          :schema $ quote $ Fn Branch (Map Tag String) (-> EditorState) (:generics Branch) (:open :decode)
-        'grab-headline $ %{} 'CodeEntry
+      :defs $ {} $ 'grab-headline
+        %{} 'CodeEntry
           :code $ quote $ defn grab-headline (slide)
             -> (split slide &newline)
               filter $ fn (line)
