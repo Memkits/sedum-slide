@@ -103,7 +103,7 @@
                             d! $ app-schema/Op :render-slides $ split-regex content pattern-divider
                             d! $ app-schema/Op :states cursor None
                       , &unit
-          :schema $ quote $ Fn respo.schema/States String (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States String (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-sidebar $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-sidebar (router)
             div
@@ -112,13 +112,13 @@
               render-entry :headlines :info router
               render-entry :home :code router
               render-entry :edit-slide :edit-2 router
-          :schema $ quote $ Fn Tag (-> respo.schema/Component)
+          :schema $ quote $ Fn Tag (-> respo.schema/Component) (:features :io :state)
         'comp-unknown-router $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-unknown-router (router)
             div
               {} $ :class-name css/expand
               <> $ str |Unknown: router
-          :schema $ quote $ Fn Tag (-> respo.schema/Component)
+          :schema $ quote $ Fn Tag (-> respo.schema/Component) (:features :io :state)
         'effect-focus $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-focus () (action el at-place?)
             when (= :mount action)
@@ -147,7 +147,7 @@
                   d! $ app-schema/Op :router router-name
                   , &unit
               comp-i icon 18 $ if (= current-page router-name) |black |#ccc
-          :schema $ quote $ Fn Tag Tag Tag (-> respo.schema/Element)
+          :schema $ quote $ Fn Tag Tag Tag (-> respo.schema/Element) (:features :io :state)
         'split-regex $ %{} 'CodeEntry
           :code $ quote $ defn split-regex (text pattern)
             decode-map-as
@@ -241,7 +241,7 @@
                           d! $ app-schema/Op :states cursor None
                           d! $ app-schema/Op :router :slides
                       , &unit
-          :schema $ quote $ Fn respo.schema/States String (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States String (-> respo.schema/Component) (:features :io :js-ffi :state)
         'effect-focus $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-focus () (action el at-place?)
             match action
@@ -314,12 +314,12 @@
                         if (.some? headline)
                           comp-md-block (.unwrap headline) ({})
                           comp-undefined-headline
-          :schema $ quote $ Fn (List String) Number (-> respo.schema/Component) (:features :js-ffi :state)
+          :schema $ quote $ Fn (List String) Number (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-undefined-headline $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-undefined-headline ()
             span $ {} (:inner-text |undefined)
               :style $ {} $ :color :red
-          :schema $ quote $ Fn (-> respo.schema/Component)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :state)
         'count-leading-hashes $ %{} 'CodeEntry
           :code $ quote $ defn count-leading-hashes (text acc)
             if (starts-with? text |#)
@@ -419,13 +419,13 @@
                       (:some body) (browser/element-request-fullscreen! body)
                       (:none) &unit
                     , &unit
-          :schema $ quote $ Fn String (-> respo.schema/Component) (:features :io :js-ffi)
+          :schema $ quote $ Fn String (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-empty-slide $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-empty-slide (page)
             div
               {} $ :style $ {} (:color :red) (:padding |20px) (:font-size 20)
               <> $ str "|undefined page: " page
-          :schema $ quote $ Fn Number (-> respo.schema/Component)
+          :schema $ quote $ Fn Number (-> respo.schema/Component) (:features :io :state)
         'comp-pager $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-pager (page slides right bottom)
             div
@@ -470,7 +470,7 @@
                   d! $ app-schema/Op :page $ dec (.len slides)
                   , &unit
               <> $ str $ dec (.len slides)
-          :schema $ quote $ Fn Number (List String) Number Number (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn Number (List String) Number Number (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-prompter $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-prompter (page slides right bottom)
             let
@@ -490,7 +490,7 @@
                   <> "|No preview" $ {}
                     :color $ hsl 0 0 90
                     :font-style :italic
-          :schema $ quote $ Fn Number (List String) Number Number (-> respo.schema/Component) (:features :state)
+          :schema $ quote $ Fn Number (List String) Number Number (-> respo.schema/Component) (:features :io :state)
         'comp-slides $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-slides (slides page)
             let
